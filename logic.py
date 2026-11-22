@@ -2,6 +2,16 @@ from colors import Color
 from storage import Task, save_file, load_task
 from datetime import datetime
 
+def sort_tasks(tasks):
+    # Задаем вес для каждого приоритета (чем меньше цифра, тем выше задача)
+    priority_weights = {
+        "important": 1,
+        "less important": 2,
+        "not important": 3
+    }
+    # Сортируем. Если пользователь ввел что-то другое, отправляем задачу в конец (вес 4)
+    return sorted(tasks, key=lambda t: priority_weights.get(t.priority.strip().lower(), 4))
+
 def add_task(): #Добавление новой задача
     task_list = load_task() #Загрузка списка из storage.py
 
@@ -9,7 +19,7 @@ def add_task(): #Добавление новой задача
     name = input("\nTitle: ")
     description = input("Description: ")
     deadline = input("Deadline: ")
-    priority = input("Priority: ")
+    priority = input("Priority: (important), (less important), (not important) ")
     status = input("Status: (Done), (In progress), (Not Done) ")
     date = datetime.now()
 
@@ -22,6 +32,7 @@ def add_task(): #Добавление новой задача
 
 def task_list(): #Вывод списка
     tasks = load_task() #Загрузка списка из storage.py
+    tasks = sort_tasks(tasks)
 
     print(f"\n{Color.BLUE}Task list:{Color.RESET}")
 
@@ -41,6 +52,7 @@ def task_list(): #Вывод списка
 
 def task_del(): #Функция удаления задач
     tasks = load_task() #Загрузка списка из storage.py
+    tasks = sort_tasks(tasks)
 
     print(f"\n{Color.BLUE}Tasks to remove:{Color.RESET}\n") 
 
@@ -65,6 +77,7 @@ def task_del(): #Функция удаления задач
 def task_done(): #Выполнение задач
      
      tasks = load_task() #Загрузка списка из storage.py
+     tasks = sort_tasks(tasks)
 
      print("\nTasks to do:\n") 
 
@@ -88,6 +101,7 @@ def task_done(): #Выполнение задач
 def task_in_progress(): #Отметка задач как "В процессе"
      
      tasks = load_task() #Загрузка списка из storage.py
+     tasks = sort_tasks(tasks)
 
      print("\nTasks to do:\n") 
 
@@ -111,6 +125,7 @@ def task_in_progress(): #Отметка задач как "В процессе"
 def task_not_done(): #Отметка задач как "Не готово"
      
      tasks = load_task() #Загрузка списка из storage.py
+     tasks = sort_tasks(tasks)
 
      print("\nTasks to do:\n") 
 
@@ -130,3 +145,61 @@ def task_not_done(): #Отметка задач как "Не готово"
            print(f"\n{Color.GREEN}Task has been succesfully marked as not done!{Color.RESET}\n")
      else:
           print(f"\n{Color.RED}There's no task with number {number}{Color.RESET}.\n")
+
+def task_list_done():  # Список готовых задач
+    tasks = load_task()
+    tasks = sort_tasks(tasks)
+    
+    # Фильтруем задачи
+    filtered = [t for t in tasks if t.status.strip().lower() == "done"]
+    
+    print(f"\n{Color.BLUE}Done tasks:\n{Color.RESET}")
+
+    if not filtered:
+        print(f"\n{Color.RED}There's no done tasks yet.\n{Color.RESET}")
+        return
+    for i, task in enumerate(filtered, 1):
+        print(f"\n----- {i}. {task.name}-----")
+        print(f"Task Description: {task.description}")
+        print(f"Deadline: {task.deadline}")
+        print(f"Task priority: {task.priority}")
+        print(f"Date of creation: {task.date[:16]}")
+        print(f"-----{task.status}-----\n")
+def task_list_not_done():  # Список готовых задач
+    tasks = load_task()
+    tasks = sort_tasks(tasks)
+    
+    # Фильтруем задачи
+    filtered = [t for t in tasks if t.status.strip().lower() == "not done"]
+    
+    print(f"\n{Color.BLUE}Not done tasks:\n{Color.RESET}")
+
+    if not filtered:
+        print(f"\n{Color.RED}There's no done tasks yet.\n{Color.RESET}")
+        return
+    for i, task in enumerate(filtered, 1):
+        print(f"\n----- {i}. {task.name}-----")
+        print(f"Task Description: {task.description}")
+        print(f"Deadline: {task.deadline}")
+        print(f"Task priority: {task.priority}")
+        print(f"Date of creation: {task.date[:16]}")
+        print(f"-----{task.status}-----\n")
+def task_list_in_progress():  # Список готовых задач
+    tasks = load_task()
+    tasks = sort_tasks(tasks)
+    
+    # Фильтруем задачи
+    filtered = [t for t in tasks if t.status.strip().lower() == "in progress"]
+    
+    print(f"\n{Color.BLUE}Tasks in progress:\n{Color.RESET}")
+
+    if not filtered:
+        print(f"\n{Color.RED}There's no done tasks yet.\n{Color.RESET}")
+        return
+    for i, task in enumerate(filtered, 1):
+        print(f"\n----- {i}. {task.name}-----")
+        print(f"Task Description: {task.description}")
+        print(f"Deadline: {task.deadline}")
+        print(f"Task priority: {task.priority}")
+        print(f"Date of creation: {task.date[:16]}")
+        print(f"-----{task.status}-----\n")
